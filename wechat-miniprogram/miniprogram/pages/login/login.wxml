@@ -1,0 +1,90 @@
+<view class="container">
+  <view class="content-wrapper">
+    <view class="header">
+      <view class="logo">
+        <text class="logo-text">图书馆</text>
+      </view>
+      <text class="title">校园自习室预约</text>
+      <text class="subtitle">便捷预约，文明自习</text>
+    </view>
+
+    <view class="form-card">
+      <view class="tabs">
+        <view class="tab {{activeTab === 'login' ? 'active' : ''}}" bindtap="switchTab" data-tab="login">登录</view>
+        <view class="tab {{activeTab === 'register' ? 'active' : ''}}" bindtap="switchTab" data-tab="register">注册</view>
+        <view class="tab {{activeTab === 'reset' ? 'active' : ''}}" bindtap="switchTab" data-tab="reset">忘记密码</view>
+      </view>
+
+      <block wx:if="{{activeTab === 'login'}}">
+        <view class="form-item">
+          <text class="label">学号 / 手机号</text>
+          <view class="input-wrapper">
+            <input class="input" placeholder="请输入学号或手机号" bindinput="onLoginPhoneInput" value="{{loginForm.studentNoOrPhone}}" />
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">密码</text>
+          <view class="input-wrapper">
+            <input class="input" type="password" placeholder="请输入密码" bindinput="onLoginPasswordInput" value="{{loginForm.password}}" />
+          </view>
+        </view>
+        <button class="btn-primary" bindtap="handleLogin">登 录</button>
+      </block>
+
+      <block wx:if="{{activeTab === 'register'}}">
+        <view class="form-item">
+          <text class="label">学号</text>
+          <view class="input-wrapper">
+            <input class="input" placeholder="请输入学号" bindinput="onRegisterStudentNoInput" value="{{registerForm.studentNo}}" />
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">姓名</text>
+          <view class="input-wrapper">
+            <input class="input" placeholder="请输入真实姓名" bindinput="onRegisterRealNameInput" value="{{registerForm.realName}}" />
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">手机号</text>
+          <view class="input-wrapper">
+            <input class="input" type="number" placeholder="请输入手机号" bindinput="onRegisterPhoneInput" value="{{registerForm.phone}}" />
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">密码</text>
+          <view class="input-wrapper">
+            <input class="input" type="password" placeholder="设置登录密码" bindinput="onRegisterPasswordInput" value="{{registerForm.password}}" />
+          </view>
+        </view>
+        <button class="btn-primary" bindtap="handleRegister">注 册</button>
+      </block>
+
+      <block wx:if="{{activeTab === 'reset'}}">
+        <view class="form-item">
+          <text class="label">手机号</text>
+          <view class="input-wrapper">
+            <input class="input" type="number" placeholder="请输入注册手机号" bindinput="onResetPhoneInput" value="{{resetForm.phone}}" />
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">验证码</text>
+          <view class="code-row">
+            <view class="input-wrapper code-input">
+              <input class="input" type="number" placeholder="请输入验证码" bindinput="onResetCodeInput" value="{{resetForm.code}}" />
+            </view>
+            <button class="send-code-btn" bindtap="handleSendCode" disabled="{{cooldown > 0}}">
+              {{cooldown > 0 ? cooldown + 's' : '获取验证码'}}
+            </button>
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">新密码</text>
+          <view class="input-wrapper">
+            <input class="input" type="password" placeholder="请输入新密码" bindinput="onResetPasswordInput" value="{{resetForm.newPassword}}" />
+          </view>
+        </view>
+        <button class="btn-primary" bindtap="handleResetPassword">重置密码</button>
+      </block>
+    </view>
+  </view>
+</view>

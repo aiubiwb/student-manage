@@ -1,0 +1,54 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{activeTab === 'pending' ? 'active' : ''}}" bindtap="switchTab" data-tab="pending">待签到</view>
+    <view class="tab {{activeTab === 'active' ? 'active' : ''}}" bindtap="switchTab" data-tab="active">进行中</view>
+    <view class="tab {{activeTab === 'completed' ? 'active' : ''}}" bindtap="switchTab" data-tab="completed">已完成</view>
+    <view class="tab {{activeTab === 'cancelled' ? 'active' : ''}}" bindtap="switchTab" data-tab="cancelled">已取消</view>
+  </view>
+
+  <view class="reservation-list">
+    <view class="reservation-card" wx:for="{{filteredReservations}}" wx:key="id">
+      <view class="card-header">
+        <view class="seat-info">
+          <text class="seat-icon">📚</text>
+          <text class="seat-label">座位</text>
+          <text class="seat-no">{{item.seatNo || item.seatId}}</text>
+        </view>
+        <view class="status-badge status-{{item.status}}">
+          <text>{{getStatusText(item.status)}}</text>
+        </view>
+      </view>
+
+      <view class="card-body">
+        <view class="info-row">
+          <text class="info-icon">📅</text>
+          <text class="info-text">{{item.reservationDate}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">⏰</text>
+          <text class="info-text">{{formatTime(item.startTime)}} - {{formatTime(item.endTime)}}</text>
+        </view>
+      </view>
+
+      <view class="card-footer" wx:if="{{item.status === 0}}">
+        <button class="btn-action btn-checkin" bindtap="handleCheckin" data-id="{{item.id}}">
+          <text>签 到</text>
+        </button>
+        <button class="btn-action btn-cancel" bindtap="handleCancel" data-id="{{item.id}}">
+          <text>取 消</text>
+        </button>
+      </view>
+
+      <view class="card-footer" wx:if="{{item.status === 1}}">
+        <button class="btn-action btn-checkout" bindtap="handleCheckout" data-id="{{item.id}}">
+          <text>签 退</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredReservations.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无预约记录</text>
+    </view>
+  </view>
+</view>

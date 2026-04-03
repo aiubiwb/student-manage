@@ -1,0 +1,8 @@
+/**app.wxss**/
+page {
+  background: #f5f6f8;
+}
+
+.container {
+  min-height: 100vh;
+}

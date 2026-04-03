@@ -1,0 +1,118 @@
+<view class="container">
+  <view class="header-card">
+    <view class="user-info">
+      <view class="avatar">
+        <text class="avatar-text">{{userInfo.realName}}</text>
+      </view>
+      <view class="user-detail">
+        <text class="greeting">您好</text>
+        <text class="user-name">{{userInfo.realName}}</text>
+      </view>
+      <view class="credit-badge">
+        <text class="credit-label">信用分</text>
+        <text class="credit-value {{getCreditClass(userInfo.creditScore)}}">{{userInfo.creditScore}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="filter-section">
+    <picker mode="date" bindchange="onDateChange" value="{{selectedDate}}">
+      <view class="filter-item">
+        <text class="filter-icon">📅</text>
+        <text class="filter-text">{{selectedDate}}</text>
+      </view>
+    </picker>
+    <picker mode="selector" range="{{floors}}" bindchange="onFloorChange" value="{{selectedFloorIndex}}">
+      <view class="filter-item">
+        <text class="filter-icon">🏢</text>
+        <text class="filter-text">{{floors[selectedFloorIndex]}}</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="seat-section">
+    <view class="section-title">
+      <text class="title-text">座位列表</text>
+      <text class="seat-count">共 {{seats.length}} 个座位</text>
+    </view>
+
+    <view class="seat-grid">
+      <view 
+        class="seat-item {{item.status === 0 ? 'available' : item.status === 1 ? 'occupied' : item.status === 2 ? 'maintenance' : 'disabled'}}" 
+        wx:for="{{seats}}" 
+        wx:key="id"
+        bindtap="onSeatTap"
+        data-seat="{{item}}"
+      >
+        <view class="seat-main">
+          <text class="seat-no">{{item.seatNo}}</text>
+        </view>
+        <view class="seat-sub">
+          <text class="seat-zone">{{item.zone}}</text>
+          <text class="seat-floor">{{item.floor}}楼</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{seats.length === 0}}">
+      <text class="empty-icon">📚</text>
+      <text class="empty-text">暂无座位信息</text>
+    </view>
+  </view>
+
+  <view class="legend-section">
+    <view class="legend-item">
+      <view class="dot available"></view>
+      <text>可预约</text>
+    </view>
+    <view class="legend-item">
+      <view class="dot occupied"></view>
+      <text>已占用</text>
+    </view>
+    <view class="legend-item">
+      <view class="dot maintenance"></view>
+      <text>维护中</text>
+    </view>
+    <view class="legend-item">
+      <view class="dot disabled"></view>
+      <text>禁用</text>
+    </view>
+  </view>
+
+  <view class="booking-modal" wx:if="{{showBookingModal}}">
+    <view class="modal-mask" bindtap="closeModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">预约座位</view>
+      <view class="modal-body">
+        <view class="info-row">
+          <text class="info-label">座位号</text>
+          <text class="info-value">{{selectedSeat.seatNo}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">位置</text>
+          <text class="info-value">{{selectedSeat.zone}} · {{selectedSeat.floor}}楼</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">日期</text>
+          <text class="info-value">{{selectedDate}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">开始时间</text>
+          <picker mode="time" bindchange="onStartTimeChange" value="{{startTime}}">
+            <view class="time-picker">{{startTime}}</view>
+          </picker>
+        </view>
+        <view class="info-row">
+          <text class="info-label">结束时间</text>
+          <picker mode="time" bindchange="onEndTimeChange" value="{{endTime}}">
+            <view class="time-picker">{{endTime}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeModal">取消</button>
+        <button class="btn-confirm" bindtap="confirmBooking">确认预约</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,93 @@
+<view class="container">
+  <view class="header-section">
+    <view class="user-card">
+      <view class="avatar">
+        <text class="avatar-text">{{userInfo.realName}}</text>
+      </view>
+      <view class="user-detail">
+        <text class="user-name">{{userInfo.realName}}</text>
+        <text class="user-role">学生用户</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="info-card">
+    <view class="info-header">
+      <text class="header-title">基本信息</text>
+    </view>
+    <view class="info-row">
+      <view class="info-item">
+        <text class="info-label">学号</text>
+        <text class="info-value">{{userInfo.studentNo || '未设置'}}</text>
+      </view>
+      <view class="info-divider"></view>
+      <view class="info-item">
+        <text class="info-label">手机号</text>
+        <text class="info-value">{{userInfo.phone || '未设置'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="credit-card">
+    <view class="credit-header">
+      <view class="credit-left">
+        <text class="credit-icon">⭐</text>
+        <text class="credit-title">信用评分</text>
+      </view>
+      <view class="credit-score {{getCreditClass(userInfo.creditScore)}}">
+        <text>{{userInfo.creditScore}}</text>
+      </view>
+    </view>
+    <view class="credit-bar">
+      <view class="credit-progress" style="width: {{userInfo.creditScore}}%"></view>
+    </view>
+    <view class="credit-desc">
+      <text class="{{userInfo.creditScore >= 90 ? 'active' : ''}}">优秀</text>
+      <text class="{{userInfo.creditScore >= 70 && userInfo.creditScore < 90 ? 'active' : ''}}">良好</text>
+      <text class="{{userInfo.creditScore >= 50 && userInfo.creditScore < 70 ? 'active' : ''}}">一般</text>
+      <text class="{{userInfo.creditScore < 50 ? 'active' : ''}}">较差</text>
+    </view>
+  </view>
+
+  <view class="tips-card">
+    <view class="tips-header">
+      <text class="tips-icon">📋</text>
+      <text class="tips-title">信用分规则</text>
+    </view>
+    <view class="tips-list">
+      <view class="tips-item">
+        <text class="tips-bullet">•</text>
+        <text>初始信用分为 100 分</text>
+      </view>
+      <view class="tips-item">
+        <text class="tips-bullet">•</text>
+        <text>取消预约扣除 10 分</text>
+      </view>
+      <view class="tips-item">
+        <text class="tips-bullet">•</text>
+        <text>违约一次扣除 10 分</text>
+      </view>
+      <view class="tips-item">
+        <text class="tips-bullet">•</text>
+        <text>信用分低于 60 分无法预约</text>
+      </view>
+      <view class="tips-item">
+        <text class="tips-bullet">•</text>
+        <text>当天无违约次日恢复 10 分</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="status-card">
+    <view class="status-row">
+      <text class="status-label">账号状态</text>
+      <view class="status-badge {{userInfo.status === 0 ? 'status-ok' : 'status-banned'}}">
+        <text>{{userInfo.status === 0 ? '正常' : '已拉黑'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+</view>
