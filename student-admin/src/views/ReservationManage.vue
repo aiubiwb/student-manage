@@ -8,6 +8,21 @@
         </div>
       </template>
 
+      <div style="margin-bottom: 15px; display: flex; gap: 10px">
+        <el-input v-model="searchKeyword" placeholder="搜索用户或座位" style="width: 200px" clearable @clear="handleSearch" @keyup.enter="handleSearch" />
+        <el-select v-model="searchStatus" placeholder="选择状态" style="width: 150px" clearable @change="handleSearch">
+          <el-option label="全部" value="" />
+          <el-option label="待签到" value="0" />
+          <el-option label="进行中" value="1" />
+          <el-option label="已完成" value="2" />
+          <el-option label="已取消" value="3" />
+          <el-option label="违约" value="4" />
+        </el-select>
+        <el-date-picker v-model="searchDate" placeholder="选择日期" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 150px" clearable @change="handleSearch" />
+        <el-button type="primary" @click="handleSearch">搜索</el-button>
+        <el-button @click="handleReset">重置</el-button>
+      </div>
+
       <el-table v-loading="loading" :data="reservationList" border style="width: 100%; table-layout: fixed; height: 500px">
         <el-table-column prop="id" label="ID" width="60" />
         <el-table-column prop="userName" label="用户" width="150" />
@@ -89,6 +104,10 @@ const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const searchKeyword = ref('')
+const searchStatus = ref('')
+const searchDate = ref('')
+const allReservationList = ref([])
 
 const reservationForm = ref({
   userId: 1,
@@ -102,11 +121,8 @@ const reservationForm = ref({
 const loadData = async () => {
   loading.value = true
   try {
-    const allData = await reservationApi.list()
-    total.value = allData.length
-    const start = (currentPage.value - 1) * pageSize.value
-    const end = start + pageSize.value
-    reservationList.value = allData.slice(start, end)
+    allReservationList.value = await reservationApi.list()
+    filterData()
   } catch (error) {
     ElMessage.error('加载预约列表失败')
   } finally {
@@ -114,14 +130,48 @@ const loadData = async () => {
   }
 }
 
+const filterData = () => {
+  let filtered = allReservationList.value
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    filtered = filtered.filter(res =>
+      res.userName.toLowerCase().includes(keyword) ||
+      res.seatNo.toLowerCase().includes(keyword)
+    )
+  }
+  if (searchStatus.value !== '') {
+    filtered = filtered.filter(res => res.status === parseInt(searchStatus.value))
+  }
+  if (searchDate.value) {
+    filtered = filtered.filter(res => res.reservationDate === searchDate.value)
+  }
+  total.value = filtered.length
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  reservationList.value = filtered.slice(start, end)
+}
+
+const handleSearch = () => {
+  currentPage.value = 1
+  filterData()
+}
+
+const handleReset = () => {
+  searchKeyword.value = ''
+  searchStatus.value = ''
+  searchDate.value = ''
+  currentPage.value = 1
+  filterData()
+}
+
 const handleSizeChange = (val) => {
   pageSize.value = val
-  loadData()
+  filterData()
 }
 
 const handleCurrentChange = (val) => {
   currentPage.value = val
-  loadData()
+  filterData()
 }
 
 const showAddDialog = () => {

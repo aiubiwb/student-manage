@@ -36,5 +36,6 @@ export const userApi = {
   getById: (id) => api.get(`/user/${id}`),
   add: (data) => api.post('/user', data),
   update: (data) => api.put('/user', data),
-  delete: (id) => api.delete(`/user/${id}`)
+  delete: (id) => api.delete(`/user/${id}`),
+  resetPassword: (id) => api.put(`/user/reset-password/${id}`)
 }

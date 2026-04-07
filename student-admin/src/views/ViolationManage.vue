@@ -8,6 +8,23 @@
         </div>
       </template>
 
+      <div style="margin-bottom: 15px; display: flex; gap: 10px">
+        <el-input v-model="searchKeyword" placeholder="搜索用户或座位" style="width: 200px" clearable @clear="handleSearch" @keyup.enter="handleSearch" />
+        <el-select v-model="searchViolationType" placeholder="违约类型" style="width: 150px" clearable @change="handleSearch">
+          <el-option label="全部" value="" />
+          <el-option label="未签到" value="1" />
+          <el-option label="提前取消" value="2" />
+          <el-option label="违规离场" value="3" />
+        </el-select>
+        <el-select v-model="searchHandleStatus" placeholder="处理状态" style="width: 150px" clearable @change="handleSearch">
+          <el-option label="全部" value="" />
+          <el-option label="待处理" value="0" />
+          <el-option label="已处理" value="1" />
+        </el-select>
+        <el-button type="primary" @click="handleSearch">搜索</el-button>
+        <el-button @click="handleReset">重置</el-button>
+      </div>
+
       <el-table v-loading="loading" :data="violationList" border style="width: 100%; table-layout: fixed; height: 500px">
         <el-table-column prop="id" label="ID" width="60" />
         <el-table-column prop="userName" label="用户" width="150" />
@@ -66,15 +83,17 @@ const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const searchKeyword = ref('')
+const searchViolationType = ref('')
+const searchHandleStatus = ref('')
+const allViolationList = ref([])
 
 const loadData = async () => {
   loading.value = true
   try {
-    const allData = await axios.get('http://localhost:8080/api/violation/list')
-    total.value = allData.data.length
-    const start = (currentPage.value - 1) * pageSize.value
-    const end = start + pageSize.value
-    violationList.value = allData.data.slice(start, end)
+    const res = await axios.get('http://localhost:8080/api/violation/list')
+    allViolationList.value = res.data
+    filterData()
   } catch (error) {
     ElMessage.error('加载违规记录失败')
   } finally {
@@ -82,14 +101,48 @@ const loadData = async () => {
   }
 }
 
+const filterData = () => {
+  let filtered = allViolationList.value
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    filtered = filtered.filter(v =>
+      v.userName.toLowerCase().includes(keyword) ||
+      v.seatNo.toLowerCase().includes(keyword)
+    )
+  }
+  if (searchViolationType.value !== '') {
+    filtered = filtered.filter(v => v.violationType === parseInt(searchViolationType.value))
+  }
+  if (searchHandleStatus.value !== '') {
+    filtered = filtered.filter(v => v.handleStatus === parseInt(searchHandleStatus.value))
+  }
+  total.value = filtered.length
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  violationList.value = filtered.slice(start, end)
+}
+
+const handleSearch = () => {
+  currentPage.value = 1
+  filterData()
+}
+
+const handleReset = () => {
+  searchKeyword.value = ''
+  searchViolationType.value = ''
+  searchHandleStatus.value = ''
+  currentPage.value = 1
+  filterData()
+}
+
 const handleSizeChange = (val) => {
   pageSize.value = val
-  loadData()
+  filterData()
 }
 
 const handleCurrentChange = (val) => {
   currentPage.value = val
-  loadData()
+  filterData()
 }
 
 const handleViolation = async (id) => {

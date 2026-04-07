@@ -38,4 +38,14 @@ public class UserController {
     public boolean delete(@PathVariable Long id) {
         return userService.removeById(id);
     }
+
+    @PutMapping("/reset-password/{id}")
+    public boolean resetPassword(@PathVariable Long id) {
+        User user = userService.getById(id);
+        if (user == null) {
+            return false;
+        }
+        user.setPassword("123456");
+        return userService.updateById(user);
+    }
 }

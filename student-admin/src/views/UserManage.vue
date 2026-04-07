@@ -8,6 +8,12 @@
         </div>
       </template>
 
+      <div style="margin-bottom: 15px; display: flex; gap: 10px">
+        <el-input v-model="searchKeyword" placeholder="搜索昵称或手机号" style="width: 200px" clearable @clear="handleSearch" @keyup.enter="handleSearch" />
+        <el-button type="primary" @click="handleSearch">搜索</el-button>
+        <el-button @click="handleReset">重置</el-button>
+      </div>
+
       <el-table v-loading="loading" :data="userList" border style="width: 100%; table-layout: fixed; height: 500px">
         <el-table-column prop="id" label="ID" width="60" />
         <el-table-column prop="nickname" label="昵称" width="120" />
@@ -32,9 +38,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="注册时间" />
-        <el-table-column label="操作" width="150">
+        <el-table-column label="操作" width="250">
           <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
+            <el-button size="small" type="warning" @click="handleResetPassword(row)">重置密码</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row.id)">删除</el-button>
           </template>
         </el-table-column>
@@ -98,6 +105,8 @@ const isEdit = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const searchKeyword = ref('')
+const allUserList = ref([])
 
 const userForm = ref({
   id: null,
@@ -111,11 +120,8 @@ const userForm = ref({
 const loadData = async () => {
   loading.value = true
   try {
-    const allData = await userApi.list()
-    total.value = allData.length
-    const start = (currentPage.value - 1) * pageSize.value
-    const end = start + pageSize.value
-    userList.value = allData.slice(start, end)
+    allUserList.value = await userApi.list()
+    filterData()
   } catch (error) {
     ElMessage.error('加载用户列表失败')
   } finally {
@@ -123,14 +129,37 @@ const loadData = async () => {
   }
 }
 
+const filterData = () => {
+  const keyword = searchKeyword.value.toLowerCase()
+  const filtered = allUserList.value.filter(user =>
+    user.nickname.toLowerCase().includes(keyword) ||
+    user.phone.toLowerCase().includes(keyword)
+  )
+  total.value = filtered.length
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  userList.value = filtered.slice(start, end)
+}
+
+const handleSearch = () => {
+  currentPage.value = 1
+  filterData()
+}
+
+const handleReset = () => {
+  searchKeyword.value = ''
+  currentPage.value = 1
+  filterData()
+}
+
 const handleSizeChange = (val) => {
   pageSize.value = val
-  loadData()
+  filterData()
 }
 
 const handleCurrentChange = (val) => {
   currentPage.value = val
-  loadData()
+  filterData()
 }
 
 const showAddDialog = () => {
@@ -160,6 +189,18 @@ const handleSave = async () => {
     loadData()
   } catch (error) {
     ElMessage.error('操作失败')
+  }
+}
+
+const handleResetPassword = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确定重置用户"${row.nickname}"的密码吗？重置后密码为：123456`, '提示', { type: 'warning' })
+    await userApi.resetPassword(row.id)
+    ElMessage.success('密码已重置为：123456')
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('重置失败')
+    }
   }
 }
 
